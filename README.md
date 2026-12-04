@@ -6,38 +6,21 @@ A presentation-led project website for **NineLoongCMC_FPS**, built with Unreal E
 
 Run `node scripts/serve.mjs`, then open the printed URL. No installation or build step is needed. Static website files live in `dist/`.
 
-## Connect the Windows build and online game
+## Download and demonstration video
 
-Edit **`dist/game-config.json`** and redeploy. Empty URLs intentionally show an unavailable state, never a fake download or a fake playable game.
+Edit `dist/game-config.json` and redeploy. `windows.url` links to the complete Windows ZIP. Keep all packaged files together after extraction.
 
-```json
-{
-  "windows": {
-    "url": "https://github.com/Yatging/NineLoongCMC/releases/download/v1.0/NineLoongCMC-Windows.zip",
-    "version": "1.0",
-    "fileName": "NineLoongCMC-Windows.zip",
-    "size": ""
-  },
-  "online": {
-    "url": "https://YOUR-GAME-STREAMING-HOST.example/player",
-    "mode": "external"
-  }
-}
-```
+The video showcase reserves a 16:9 player. Add an HTTPS MP4/WebM URL (or a relative asset path) to `video.url` to activate native playback. `video.poster` is optional, and `video.captionsUrl` accepts an English WebVTT captions file. No video file has been supplied yet, so the deployed page clearly displays a placeholder.
 
-The URLs above are examples. They are **not** active game releases. The shipped configuration leaves both URLs empty.
-
-- **Windows:** package the UE project for Windows, ZIP the complete packaged folder, and attach it to a GitHub Release or an appropriate download host. Enter the real asset URL. A UE executable normally requires its adjacent packaged files, so distributing the complete ZIP is recommended. A direct EXE URL also works if your distribution is self-contained.
-- **Online:** a browser cannot execute a Windows `.exe`. Run the packaged game on a suitable host, provide a browser player such as an Unreal Pixel Streaming frontend, and set its HTTPS player URL. `mode: "external"` opens a new tab. `mode: "embed"` loads an iframe only after the visitor explicitly starts the session. The host must allow framing. A separate-tab fallback remains available. This repository does not provision a game server or signaling service.
-- Version, filename, and file size are optional display fields. Only HTTPS or same-origin URLs are accepted. Do not put secrets or private service credentials in the public JSON file.
+The online-play entrance and the website target mini-demo have been removed. The actual game runs locally after download.
 
 ## Website features
 
-- Responsive layout and locally hosted Barlow / Barlow Condensed fonts.
-- Accessible asset tabs, full-image viewer, keyboard navigation, and reduced-motion support.
-- A three-target mechanic demonstration with counters, victory feedback, and reset. This is explicitly labeled as a website demo, not the full UE game or the final game target count.
-- Windows download and online-play launch dialogs with real availability states.
-- GitHub Pages deployment workflow, plus the configured Sites deployment manifest.
+- Responsive typography and original project media.
+- Accessible asset tabs and full-image viewer.
+- Windows game download links.
+- A reserved demonstration video player with loading-failure feedback.
+- GitHub Pages publishing from `dist/`.
 
 ## GitHub Pages
 
@@ -57,4 +40,4 @@ Fonts are Barlow and Barlow Condensed, copyright their respective authors, distr
 
 ## Checks
 
-`node scripts/check.mjs` validates local references and release configuration and checks JavaScript syntax. Browser QA covers responsive layout, tabs, image dialogs, target counting/reset, and the release launch paths.
+`node scripts/check.mjs` validates local references and release configuration and checks JavaScript syntax. Browser QA covers responsive layout, tabs, image dialogs, download links, and the video placeholder.

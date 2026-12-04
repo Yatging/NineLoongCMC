@@ -1,12 +1,14 @@
 {
   "windows": {
-    "url": "",
-    "version": "",
-    "fileName": "NineLoongCMC-Windows.zip",
-    "size": ""
+    "url": "https://github.com/Yatging/NineLoongCMC/releases/download/windows-2026-12-04/NineLoongCMC_Exe.zip",
+    "version": "Windows build",
+    "fileName": "NineLoongCMC_Exe.zip",
+    "size": "630 MB"
   },
-  "online": {
+  "video": {
     "url": "",
-    "mode": "external"
+    "poster": "",
+    "captionsUrl": "",
+    "title": "Nine Loong CMC \u2014 Gameplay demonstration"
   }
 }
