@@ -37,15 +37,74 @@ document.querySelectorAll('dialog').forEach(dialog => {
   dialog.addEventListener('click', event => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
 });
 $('#expand-asset').addEventListener('click', () => { const data = assetData[selectedAsset]; $('#full-image').src = data.src; $('#full-image').alt = data.alt; $('#full-image-caption').textContent = data.description; showDialog($('#image-dialog')); });
-const defaultConfig = { windows: { url: '', version: '', fileName: '', size: '' }, video: { url: '', poster: '', captionsUrl: '', title: 'Gameplay demonstration' } };
+const defaultConfig = { stream: { url: 'https://stream.eagle3dstreaming.com/v5/Yatging/NineLoongCMC_Exe/NineLoongCMC' }, windows: { url: '', version: '', fileName: '', size: '' }, video: { url: '', poster: '', captionsUrl: '', title: 'Gameplay demonstration' } };
 function safeURL(value) {
   if (typeof value !== 'string' || !value.trim()) return null;
   try { const url = new URL(value, window.location.href); return url.protocol === 'https:' || (url.origin === window.location.origin && url.protocol === window.location.protocol) ? url : null; } catch { return null; }
 }
+const gameFrame = $('#game-stream');
+let streamURL = defaultConfig.stream.url;
+let streamStopped = false;
+function startStream() {
+  streamStopped = false;
+  $('#stream-paused').hidden = true;
+  $('#stream-stop').textContent = 'STOP SESSION';
+  $('#stream-status').textContent = 'Connecting to the game. First launch may take a few minutes.';
+  gameFrame.src = streamURL;
+}
+function configureStream(value) {
+  const url = safeURL(value);
+  if (url && url.origin === 'https://stream.eagle3dstreaming.com') streamURL = url.href;
+  document.querySelectorAll('[data-stream-link]').forEach(link => { link.href = streamURL; });
+  startStream();
+}
+$('#stream-restart').addEventListener('click', startStream);
+$('#stream-resume').addEventListener('click', startStream);
+$('#stream-stop').addEventListener('click', () => {
+  if (streamStopped) { startStream(); return; }
+  streamStopped = true;
+  gameFrame.removeAttribute('src');
+  $('#stream-paused').hidden = false;
+  $('#stream-stop').textContent = 'START SESSION';
+  $('#stream-status').textContent = 'Session stopped. Choose Start game to reconnect.';
+});
+$('#stream-fullscreen').addEventListener('click', async () => {
+  const player = $('#stream-player');
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (player.requestFullscreen) await player.requestFullscreen();
+    else { $('#stream-status').textContent = 'Use Open separately for a larger game window.'; return; }
+    gameFrame.focus();
+  } catch { $('#stream-status').textContent = 'Fullscreen is unavailable here. Use Open separately instead.'; }
+});
+document.addEventListener('fullscreenchange', () => { $('#stream-fullscreen').textContent = document.fullscreenElement ? 'EXIT FULLSCREEN' : 'FULLSCREEN'; });
+window.addEventListener('message', event => {
+  if (streamStopped || event.source !== gameFrame.contentWindow || event.origin !== new URL(streamURL).origin) return;
+  const data = event.data;
+  if (!data || typeof data !== 'object') return;
+  const messages = {
+    'session.queued': 'Waiting for a cloud computer. Please keep this page open.',
+    'stage1_inqueued': 'Waiting for a cloud computer. Please keep this page open.',
+    'session.hostFound': 'Cloud computer found. Starting your game.',
+    'session.hostReserved': 'Cloud computer found. Starting your game.',
+    'stage2_deQueued': 'Cloud computer found. Starting your game.',
+    'stage3_slotOccupied': 'Cloud computer found. Starting your game.',
+    'build.acquiring': 'Preparing the game on your cloud computer.',
+    'build.preparing': 'Preparing the game on your cloud computer.',
+    'stream.ready': 'Ready. Click inside the game to enable controls and sound.',
+    'stage4_playBtnShowedUp': 'Ready. Click inside the game to enable controls and sound.',
+    'stream.playing': 'Game connected. Click inside to play; press Esc to release the mouse.',
+    'stage5_playBtnPressed': 'Game connected. Click inside to play; press Esc to release the mouse.',
+    'session.ending': 'The session is ending. Choose Reconnect to start again.',
+    'sessionEnding': 'The session is ending. Choose Reconnect to start again.'
+  };
+  if (messages[data.type]) $('#stream-status').textContent = messages[data.type];
+});
 fetch('./game-config.json', { cache: 'no-cache' })
   .then(response => { if (!response.ok) throw new Error('Configuration unavailable'); return response.json(); })
   .then(data => {
-    const config = { windows: { ...defaultConfig.windows, ...data.windows }, video: { ...defaultConfig.video, ...data.video } };
+    const config = { stream: { ...defaultConfig.stream, ...data.stream }, windows: { ...defaultConfig.windows, ...data.windows }, video: { ...defaultConfig.video, ...data.video } };
+    configureStream(config.stream.url);
     const downloadURL = safeURL(config.windows.url);
     const downloadMeta = [config.windows.version, config.windows.fileName, config.windows.size].filter(value => typeof value === 'string' && value).join(' / ');
     document.querySelectorAll('[data-download]').forEach(link => {
@@ -67,4 +126,4 @@ fetch('./game-config.json', { cache: 'no-cache' })
       video.addEventListener('error', () => { video.hidden = true; $('#video-placeholder').hidden = false; $('#video-status').textContent = 'The video is temporarily unavailable. Please try again later.'; $('#video-caption').textContent = 'GAMEPLAY DEMONSTRATION'; });
     }
   })
-  .catch(() => { $('#windows-status').textContent = 'Download information is temporarily unavailable.'; $('#hero-release-status').textContent = 'Download information is temporarily unavailable'; });
+  .catch(() => { if (!gameFrame.hasAttribute('src') && !streamStopped) configureStream(defaultConfig.stream.url); $('#windows-status').textContent = 'Download information is temporarily unavailable.'; $('#hero-release-status').textContent = 'Download information is temporarily unavailable'; });

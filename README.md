@@ -6,19 +6,24 @@ A presentation-led project website for **NineLoongCMC_FPS**, built with Unreal E
 
 Run `node scripts/serve.mjs`, then open the printed URL. No installation or build step is needed. Static website files live in `dist/`.
 
-## Download and demonstration video
+## Browser playtest, download and demonstration video
+
+The homepage eagerly loads the real Windows build through Eagle 3D AppStream. `stream.url` in `dist/game-config.json` is the public streaming link. No streaming API key is included. The player delegates autoplay and fullscreen; users click inside to give the game keyboard focus and capture the mouse. Microphone and camera permissions are not requested.
+
+The project uses Locked Mouse mode and 15-minute sessions. First launch may take several minutes. Availability, latency, and concurrent capacity depend on Eagle. Fullscreen, reconnect, stop/resume, and a direct-link fallback are provided. Only messages from the configured stream frame and its verified origin update the loading status.
 
 Edit `dist/game-config.json` and redeploy. `windows.url` links to the complete Windows ZIP. Keep all packaged files together after extraction.
 
 The video showcase reserves a 16:9 player. Add an HTTPS MP4/WebM URL (or a relative asset path) to `video.url` to activate native playback. `video.poster` is optional, and `video.captionsUrl` accepts an English WebVTT captions file. No video file has been supplied yet, so the deployed page clearly displays a placeholder.
 
-The online-play entrance and the website target mini-demo have been removed. The actual game runs locally after download.
+The browser playtest runs the actual game on a cloud GPU. The downloadable package also runs locally on Windows. The former website target mini-demo is not used.
 
 ## Website features
 
 - Responsive typography and original project media.
 - Accessible asset tabs and full-image viewer.
 - Windows game download links.
+- An automatically loaded browser playtest with fullscreen and session controls.
 - A reserved demonstration video player with loading-failure feedback.
 - GitHub Pages publishing from `dist/`.
 
