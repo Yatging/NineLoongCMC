@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const html=await readFile(path.join(root,'dist/index.html'),'utf8');
 const refs=[...html.matchAll(/(?:src|href)="(\.\/[^"#]+)"/g)].map(m=>m[1]);
-for(const ref of refs)await access(path.join(root,'dist',ref));
+for(const ref of refs)await access(path.join(root,'dist',ref.split('?')[0]));
 const config=JSON.parse(await readFile(path.join(root,'dist/game-config.json'),'utf8'));
 
 for(const entry of [config.stream,config.windows,config.video]){if(typeof entry.url!=='string')throw new Error('URL must be a string');if(entry.url&&!/^https:\/\//.test(entry.url)&&!/^\.\//.test(entry.url))throw new Error('Use HTTPS or a same-origin relative URL');}
