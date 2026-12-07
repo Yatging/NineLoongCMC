@@ -1,7 +1,7 @@
 const assetData = {
   building: { src: './assets/cmc-building.png', alt: 'Original multi-floor CMC structural model preview', kicker: 'ENVIRONMENT', title: 'Rebuilding CMC', description: 'A multi-floor building reconstruction. Original structure model preview from the development process.' },
   target: { src: './assets/standee-model.png', alt: 'Original yellow Nailong standee model shown from the front and back', kicker: 'TARGET ASSET', title: 'The Nailong standee', description: 'The actual project standee, shown from the front and back. A hit triggers its knockdown response.' },
-  obstacle: { src: './assets/leak-obstacle.png', alt: 'Original SCM leak obstacle assembly with warning tape, catch bins, and a wet floor sign', kicker: 'CAMPUS HUMOR', title: 'A familiar leak zone', description: 'The original obstacle assembly turns an SCM reference into a reason to find another route.' }
+  obstacle: { src: './assets/leak-obstacle.png', alt: 'Original SCM leak obstacle assembly with warning tape, catch bins, and a wet floor sign', kicker: 'CAMPUS HUMOR', title: 'A familiar leak zone', description: 'The teaching building has frequently experienced water leaks in recent years. This real campus scene, with collection bins, warning tape and a wet-floor sign, inspired the obstacle model and its detours.' }
 };
 let selectedAsset = 'building';
 const $ = (selector) => document.querySelector(selector);
@@ -17,6 +17,8 @@ function selectAsset(key, moveFocus = false) {
   $('#asset-kicker').textContent = data.kicker;
   $('#asset-title').textContent = data.title;
   $('#asset-description').textContent = data.description;
+  $('#leak-reference').hidden = key !== 'obstacle';
+  $('#asset-media').classList.toggle('comparison', key === 'obstacle');
   $('#expand-asset').setAttribute('aria-label', `Enlarge ${data.title} preview`);
 }
 tabs.forEach((tab, index) => {
