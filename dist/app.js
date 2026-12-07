@@ -117,7 +117,15 @@ fetch('./game-config.json', { cache: 'no-cache' })
     const videoURL = safeURL(config.video.url), posterURL = safeURL(config.video.poster), captionsURL = safeURL(config.video.captionsUrl);
     const video = $('#gameplay-video');
     if (posterURL) video.poster = posterURL.href;
-    if (videoURL) {
+    const youtubeHosts = ['youtu.be', 'www.youtube.com', 'youtube.com'];
+    const youtubeId = videoURL && youtubeHosts.includes(videoURL.hostname) ? (videoURL.hostname === 'youtu.be' ? videoURL.pathname.slice(1) : videoURL.searchParams.get('v')) : null;
+    if (youtubeId && /^[A-Za-z0-9_-]{11}$/.test(youtubeId)) {
+      const youtube = $('#gameplay-youtube');
+      youtube.src = `https://www.youtube-nocookie.com/embed/${youtubeId}`;
+      youtube.hidden = false;
+      $('#video-placeholder').hidden = true;
+      $('#video-caption').textContent = config.video.title || 'GAMEPLAY DEMONSTRATION';
+    } else if (videoURL) {
       video.src = videoURL.href;
       video.setAttribute('aria-label', config.video.title || 'Gameplay demonstration');
       if (captionsURL) { const track = document.createElement('track'); track.kind = 'captions'; track.label = 'English'; track.srclang = 'en'; track.src = captionsURL.href; video.append(track); }
